@@ -3,11 +3,20 @@ import 'package:dio_with_bloc/screens/go_router2_screen.dart';
 import 'package:dio_with_bloc/screens/go_router3_screen.dart';
 import 'package:dio_with_bloc/screens/router_detail_screen.dart';
 import 'package:dio_with_bloc/screens/router_home_screen.dart';
+import 'package:dio_with_bloc/screens/router_search_screen.dart';
 import 'package:go_router/go_router.dart';
 
 final GoRouter router = GoRouter(
-  initialLocation: '/router_home',
+  initialLocation: '/router_search',
   routes: [
+    GoRoute(
+      path: '/router_search',
+      builder: (context, state) {
+        final keyword = state.uri.queryParameters['keyword'] ?? '';
+        return RouterSearchScreen(keyword: keyword);
+      },
+    ),
+
     GoRoute(
       path: '/router_home',
       builder: (context, state) {
@@ -22,13 +31,6 @@ final GoRouter router = GoRouter(
 
         return RouterDetailScreen(id: id);
       },
-      // GoRoute(
-      //   path: '/router_detail/:id',
-      //   builder: (context, state) {
-      //       final id = state.pathParameters['id'];
-
-      //     return RouterDetailScreen(id: id!);
-      //   },
     ),
     GoRoute(
       path: '/go1',
