@@ -14,6 +14,7 @@ class CreatePostScreen extends StatelessWidget {
     final userIDController = TextEditingController();
     final titleController = TextEditingController();
     final bodyController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
     final postBloc = BlocProvider.of<PostBloc>(context);
 
     return Scaffold(
@@ -33,37 +34,65 @@ class CreatePostScreen extends StatelessWidget {
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              TextField(
-                controller: userIDController,
-                decoration: const InputDecoration(labelText: 'User ID'),
-              ),
-              TextField(
-                controller: titleController,
-                decoration: const InputDecoration(labelText: 'Title'),
-              ),
-              TextField(
-                controller: bodyController,
-                decoration: const InputDecoration(labelText: 'Body'),
-              ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () {
-                  final post = PostEntity(
-                    userId: int.parse(userIDController.text),
-                    title: titleController.text,
-                    body: bodyController.text,
-                  );
-                  postBloc.add(CreatePostEvent(post));
+          child: Form(
+            key: formKey,
+            child: Column(
+              children: [
+                TextFormField(
+                  controller: userIDController,
+                  decoration: const InputDecoration(labelText: 'User ID'),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter a User ID';
+                    }
 
-                  Future.delayed(Duration(seconds: 1), () {
-                    context.pop();
-                  });
-                },
-                child: const Text('Submit'),
-              ),
-            ],
+                    if (value != null && int.tryParse(value) == null) {
+                      return 'Please enter a valid number';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: titleController,
+                  decoration: const InputDecoration(labelText: 'Title'),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter a Title';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField(
+                  controller: bodyController,
+                  decoration: const InputDecoration(labelText: 'Body'),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter a Body';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+                ElevatedButton(
+                  onPressed: () {
+                    if (!formKey.currentState!.validate()) {
+                      return;
+                    }
+                    final post = PostEntity(
+                      userId: int.parse(userIDController.text),
+                      title: titleController.text,
+                      body: bodyController.text,
+                    );
+                    postBloc.add(CreatePostEvent(post));
+
+                    Future.delayed(Duration(seconds: 1), () {
+                      context.pop();
+                    });
+                  },
+                  child: const Text('Submit'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
